@@ -5,6 +5,8 @@ export const site = {
   shortName: 'Haswin Pratama', // used in page titles, as people search for it
   role: 'AI Engineer at Bank Rakyat Indonesia and PhD candidate at Telkom University',
   intro: 'I build computer vision and language model systems for banking. My doctoral research is on face anti-spoofing: telling a live person from a photo, a replayed video or a deepfake, so that paying with your face can be trusted.',
+  email: 'haswinpratama21@gmail.com',
+  cvFile: '/Haswin-Pratama-CV.pdf', // made by make-cv.mjs from the data below
   links: [
     ['LinkedIn', 'https://www.linkedin.com/in/haswinpratama'],
     ['Google Scholar', 'https://scholar.google.com/citations?user=wa0BEJcAAAAJ&hl=en'],
@@ -106,6 +108,13 @@ export const publications = [{
   year      = {2022},
   doi       = {10.1109/IoTaIS56727.2022.9975927}
 }`,
+}];
+
+// Public code, listed on the research page.
+export const code = [{
+  title: 'Face anti-spoofing benchmark', url: 'https://github.com/HaswinPratama/wld-face-pad-benchmark',
+  summary: 'Six ways to detect a fake face, compared on five public databases under the same rules. Includes the code, the data splits, the results and pretrained models.',
+  tech: 'Python, PyTorch, OpenCV, scikit-learn. MIT licence',
 }];
 
 export const dissertation = 'Development of a Unified Face Anti-Spoofing Model with Spatio-Temporal Analysis to Enhance the Security of Face Recognition Payment Systems';

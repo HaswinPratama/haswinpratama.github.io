@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { marked } from 'marked';
 import { art } from './diagrams.mjs';
-import { site, topics, publications, dissertation, projects, cv } from './site.mjs';
+import { site, topics, publications, dissertation, projects, cv, code } from './site.mjs';
 
 const root = import.meta.dirname;
 const OUT = process.env.OUT_DIR ?? path.join(root, 'docs');
@@ -27,7 +27,7 @@ const posts = fs.readdirSync(POSTS).filter(f => f.endsWith('.md')).map(readPost)
 const niceDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 const urls = []; // pages listed in the sitemap
-function page({ url, title, description, main, head = '' }) {
+function page({ url, title, description, main, head = '', type = 'website' }) {
   if (!url.endsWith('.html')) urls.push(url);
   const nav = [['/projects/', 'Projects'], ['/research/', 'Research'], ['/publications/', 'Publications'], ['/cv/', 'CV'], ...(posts.length ? [['/blog/', 'Blog']] : [])];
   const full = title ? `${title} | ${site.shortName}` : `${site.shortName} (${site.name}) | AI Engineer and PhD candidate`;
@@ -40,7 +40,7 @@ function page({ url, title, description, main, head = '' }) {
 <meta name="description" content="${esc(description)}">
 <meta property="og:title" content="${esc(full)}">
 <meta property="og:description" content="${esc(description)}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${type}">
 <meta property="og:url" content="${site.url}${url}">
 <meta property="og:site_name" content="${esc(site.shortName)}">
 <meta property="og:image" content="${site.url}/preview.png">
@@ -61,7 +61,7 @@ ${head}</head>
 <main id="main">
 ${main}
 </main>
-<footer><span>${esc(site.name)}</span>${links()}</footer>
+<footer><span>${esc(site.name)}</span><a class="mail" href="mailto:${site.email}">${site.email}</a>${links()}</footer>
 </body>
 </html>
 `;
@@ -94,14 +94,14 @@ fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 const person = {
   '@context': 'https://schema.org', '@type': 'ProfilePage', url: `${site.url}/`,
   mainEntity: {
-    '@type': 'Person', name: site.shortName, alternateName: site.name, url: `${site.url}/`, jobTitle: 'AI Engineer', description: site.role,
+    '@type': 'Person', image: `${site.url}/haswin-pratama.png`, name: site.shortName, alternateName: site.name, url: `${site.url}/`, jobTitle: 'AI Engineer', description: site.role,
     worksFor: { '@type': 'Organization', name: 'Bank Rakyat Indonesia' },
     affiliation: { '@type': 'CollegeOrUniversity', name: 'Telkom University' },
     knowsAbout: topics.map(t => t.title), sameAs: site.links.map(([, h]) => h),
   },
 };
 page({ url: '/', description: `${site.shortName} is an ${site.role}, researching face anti-spoofing, deepfake detection and secure face payment.`, head: `<script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>\n`, main: `
-<section class="hero"><div><h1>${esc(site.name)}</h1><p class="role">${esc(site.role)}</p><p class="lead">${esc(site.intro)}</p>${links()}</div>
+<section class="hero"><div><h1>${esc(site.name)}</h1><p class="role">${esc(site.role)}</p><p class="lead">${esc(site.intro)}</p><p class="actions"><a class="button" href="mailto:${site.email}">Email me</a><a class="button quiet" href="${site.cvFile}" download>Download CV</a></p>${links()}</div>
 <canvas id="face" role="img" aria-label="A three-dimensional face made of white dots over a fine green mesh, turning slowly while a red scan band passes over it"></canvas></section>
 <section class="block"><h2>Recent projects</h2>${projects.slice(0, 3).map(p => row('projects', p, 'h3')).join('')}<p class="more"><a href="/projects/">All projects</a></p></section>
 <section class="block"><h2>Published work</h2>${publications.map(p => pub(p, false)).join('')}<p class="more"><a href="/publications/">Citation details</a></p></section>
@@ -112,6 +112,7 @@ page({ url: '/research/', title: 'Research', description: 'Doctoral research by 
 <h1>Research</h1><p class="lead">My doctoral research is about making face recognition safe enough to pay with.</p>
 <div class="thesis"><p>Dissertation in progress at Telkom University</p><cite>${esc(dissertation)}</cite></div>
 ${topics.map(t => row('research', t)).join('')}
+<section class="block"><h2>Research code</h2>${code.map(c => `<article class="item topic"><h3><a href="${c.url}">${esc(c.title)}</a></h3><div><p>${esc(c.summary)}</p><p class="meta">${esc(c.tech)}</p><p class="go" aria-hidden="true">See it on GitHub</p></div></article>`).join('')}</section>
 <p class="more">For an overview of the field, start with <a href="/publications/">my published literature review</a>.</p>
 <p class="more">I also founded <a href="https://totems-lab.github.io/">Totems Lab</a>, an open research community for telling real from fake.</p>` });
 
@@ -133,7 +134,9 @@ page({ url: '/projects/', title: 'Projects', description: 'Banking AI projects b
 ${projects.map(p => row('projects', p)).join('')}` });
 
 page({ url: '/cv/', title: 'CV', description: 'Curriculum vitae of M. Haswin Anugrah Pratama, AI Engineer at Bank Rakyat Indonesia and PhD candidate at Telkom University: experience, education, teaching and skills.', main: `
-<h1>Curriculum vitae</h1><p class="lead">${esc(site.role)}, based in Jakarta, Indonesia.</p>
+<div class="cvhead"><div><h1>Curriculum vitae</h1><p class="lead">${esc(site.role)}, based in Jakarta, Indonesia.</p>
+<p class="actions"><a class="button" href="${site.cvFile}" download>Download CV (PDF)</a><a class="button quiet" href="mailto:${site.email}">Email me</a></p></div>
+<div class="portrait"><img src="/haswin-pratama.png" alt="Portrait of Haswin Pratama drawn in white dots, with a red scan line across it" width="960" height="1200"></div></div>
 ${cv.map(([h, rs]) => `<section class="block"><h2>${esc(h)}</h2>${rows(rs)}</section>`).join('')}
 <p class="more">See also <a href="/publications/">publications</a> and <a href="/projects/">project descriptions</a>.</p>` });
 
@@ -143,8 +146,14 @@ page({ url: '/publications/', title: 'Publications', description: 'Papers by M. 
 
 if (posts.length) {
   page({ url: '/blog/', title: 'Blog', description: `Posts by ${site.name}.`, main: `<h1>Blog</h1>${postList(posts)}` });
-  for (const p of posts) page({ url: `/blog/${p.slug}/`, title: p.title, description: p.summary ?? p.title,
-    main: `<article class="prose"><h1>${esc(p.title)}</h1><p class="meta"><time datetime="${p.date}">${niceDate(p.date)}</time></p>${marked.parse(p.body)}</article>` });
+  // {{figure topic 2}} on its own line in a post shows the second diagram of that research topic or project.
+  const withFigures = p => { let any = false; const html = marked.parse(p.body).replace(/<p>\{\{figure (\S+) (\d)\}\}<\/p>/g, (_, slug, i) => {
+    const f = [...topics, ...projects].find(t => t.slug === slug)?.sections.filter(x => x.figure)[i - 1]?.figure;
+    if (!f) throw new Error(`${p.slug}: no figure "${slug} ${i}"`);
+    any = true; return figure(f); }); return html + (any ? '<script src="/animate.js" type="module"></script>' : ''); };
+  const article = p => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.summary, datePublished: p.date, url: `${site.url}/blog/${p.slug}/`, image: `${site.url}/preview.png`, author: { '@type': 'Person', name: site.shortName, url: `${site.url}/` } }).replace(/</g, '\\u003c')}</script>\n`;
+  for (const p of posts) page({ url: `/blog/${p.slug}/`, title: p.title, description: p.summary ?? p.title, type: 'article', head: article(p),
+    main: `<article class="prose"><h1>${esc(p.title).replace(/\w+-\w+/g, '<span class="keep">$&</span>')}</h1><p class="meta"><time datetime="${p.date}">${niceDate(p.date)}</time></p>${withFigures(p)}</article>` });
 }
 page({ url: '/404.html', title: 'Page not found', description: 'Page not found.', main: '<h1>Page not found</h1><p>This address does not match any page here. <a href="/">Go to the home page</a>.</p>' });
 console.log(`Built ${posts.length} post(s) into ${OUT}`);
