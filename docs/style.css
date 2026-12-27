@@ -79,8 +79,8 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .7
 .cvhead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(9rem, 21rem); gap: 2rem 4rem; align-items: start; }
 .portrait { position: relative; margin-top: -3rem; } .portrait img { display: block; width: 100%; height: auto; }
 /* A red band, visible only where the portrait has dots. */
-.portrait::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--alert), var(--alert)) 0 37% / 100% 4.5% no-repeat; mask: url("/haswin-pratama.png") 0 0 / 100% 100%; animation: scan 4.5s ease-in-out; }
-@keyframes scan { 0% { background-position-y: 0; } 45% { background-position-y: 100%; } 80% { background-position-y: 15%; } 100% { background-position-y: 37%; } }
+.portrait::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--alert), var(--alert)) 0 37% / 100% 4.5% no-repeat; mask: url("/haswin-pratama.png") 0 0 / 100% 100%; animation: scan 5s ease-in-out infinite alternate; }
+@keyframes scan { from { background-position-y: 0; } to { background-position-y: 100%; } }
 .prose ul { padding-left: 1.2rem; } .prose li { margin-bottom: .5rem; }
 .prose .figure { margin: 2rem 0 1rem; padding: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); } .prose .figure li { margin: 0; } .prose .motion { margin: 0 0 1.5rem; }
 
@@ -127,7 +127,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .7
   .item, .topics div { grid-template-columns: 1fr; }
   .cvhead { grid-template-columns: 1fr; } .portrait { width: 15rem; order: -1; margin: -1.5rem auto 0; } .prose .figure { grid-template-columns: 1fr; }
 }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } *, ::before, ::after { transition: none !important; animation: none !important; } }
 @media print {
   :root { color-scheme: light; --bg:#fff; --raise:#fff; --ink:#111; --soft:#444; --line:#ccc; --accent:#111; --alert:#111; }
   header, footer, #face, .motion, .actions, .portrait { display: none; } main { padding: 0; } .topics div, .item { break-inside: avoid; padding: .6rem 0; } .block { margin-top: 1.5rem; } h1 { font-size: 2rem; }
