@@ -112,7 +112,8 @@ page({ url: '/research/', title: 'Research', description: 'Doctoral research by 
 <h1>Research</h1><p class="lead">My doctoral research is about making face recognition safe enough to pay with.</p>
 <div class="thesis"><p>Dissertation in progress at Telkom University</p><cite>${esc(dissertation)}</cite></div>
 ${topics.map(t => row('research', t)).join('')}
-<p class="more">For an overview of the field, start with <a href="/publications/">my published literature review</a>.</p>` });
+<p class="more">For an overview of the field, start with <a href="/publications/">my published literature review</a>.</p>
+<p class="more">I also founded <a href="https://totems-lab.github.io/">Totems Lab</a>, an open research community for telling real from fake.</p>` });
 
 const figure = f => { const tag = f.flow ? 'ol' : 'ul'; return `<${tag} class="figure${f.flow ? ' flow' : ''} n${f.cells.length}">${f.cells.map(([pic, title, text, label]) => {
   if (!art[pic]) throw new Error(`Unknown drawing "${pic}"`);
