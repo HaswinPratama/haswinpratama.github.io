@@ -26,9 +26,11 @@ const posts = fs.readdirSync(POSTS).filter(f => f.endsWith('.md')).map(readPost)
   .filter(p => p.draft !== 'true').sort((a, b) => b.date.localeCompare(a.date));
 const niceDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-function page({ url, title, description, main }) {
+const urls = []; // pages listed in the sitemap
+function page({ url, title, description, main, head = '' }) {
+  if (!url.endsWith('.html')) urls.push(url);
   const nav = [['/projects/', 'Projects'], ['/research/', 'Research'], ['/publications/', 'Publications'], ['/cv/', 'CV'], ...(posts.length ? [['/blog/', 'Blog']] : [])];
-  const full = title ? `${title} | ${site.name}` : site.name;
+  const full = title ? `${title} | ${site.shortName}` : `${site.shortName} (${site.name}) | AI Engineer and PhD candidate`;
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -39,12 +41,19 @@ function page({ url, title, description, main }) {
 <meta property="og:title" content="${esc(full)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
+<meta property="og:url" content="${site.url}${url}">
+<meta property="og:site_name" content="${esc(site.shortName)}">
+<meta property="og:image" content="${site.url}/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(site.name)}, ${esc(site.role)}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${site.url}${url}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0c1216">
 <link rel="preload" href="/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
-</head>
+${head}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><a class="home" href="/"${url === '/' ? ' aria-current="page"' : ''}><img src="/logo.svg" alt="Haswin Pratama, home" width="72" height="72"></a>
@@ -81,7 +90,17 @@ fs.mkdirSync(OUT, { recursive: true });
 fs.cpSync(path.join(root, 'static'), OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 
-page({ url: '/', description: `${site.role}. ${site.intro}`, main: `
+// Tells search engines who this site is about, and that the linked profiles are the same person.
+const person = {
+  '@context': 'https://schema.org', '@type': 'ProfilePage', url: `${site.url}/`,
+  mainEntity: {
+    '@type': 'Person', name: site.shortName, alternateName: site.name, url: `${site.url}/`, jobTitle: 'AI Engineer', description: site.role,
+    worksFor: { '@type': 'Organization', name: 'Bank Rakyat Indonesia' },
+    affiliation: { '@type': 'CollegeOrUniversity', name: 'Telkom University' },
+    knowsAbout: topics.map(t => t.title), sameAs: site.links.map(([, h]) => h),
+  },
+};
+page({ url: '/', description: `${site.shortName} is an ${site.role}, researching face anti-spoofing, deepfake detection and secure face payment.`, head: `<script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>\n`, main: `
 <section class="hero"><div><h1>${esc(site.name)}</h1><p class="role">${esc(site.role)}</p><p class="lead">${esc(site.intro)}</p>${links()}</div>
 <canvas id="face" role="img" aria-label="A three-dimensional face made of white dots over a fine green mesh, turning slowly while a red scan band passes over it"></canvas></section>
 <section class="block"><h2>Recent projects</h2>${projects.slice(0, 3).map(p => row('projects', p, 'h3')).join('')}<p class="more"><a href="/projects/">All projects</a></p></section>
@@ -89,7 +108,7 @@ page({ url: '/', description: `${site.role}. ${site.intro}`, main: `
 ${posts.length ? `<section class="block"><h2>Recent posts</h2>${postList(posts.slice(0, 3))}</section>` : ''}
 <script src="/face.js" type="module"></script>` });
 
-page({ url: '/research/', title: 'Research', description: 'Research on face anti-spoofing, deepfake detection and secure face payment.', main: `
+page({ url: '/research/', title: 'Research', description: 'Doctoral research by Haswin Pratama on face anti-spoofing, deepfake detection and secure face payment, explained in plain language.', main: `
 <h1>Research</h1><p class="lead">My doctoral research is about making face recognition safe enough to pay with.</p>
 <div class="thesis"><p>Dissertation in progress at Telkom University</p><cite>${esc(dissertation)}</cite></div>
 ${topics.map(t => row('research', t)).join('')}
@@ -107,16 +126,16 @@ ${t.sections.map(s => `<section class="block explain"><h2>${esc(s.heading)}</h2>
 <p class="next">Next ${noun}<a href="/${base}/${next.slug}/">${esc(next.title)}</a></p>` });
 });
 
-page({ url: '/projects/', title: 'Projects', description: `AI systems ${site.name} has worked on in banking.`, main: `
+page({ url: '/projects/', title: 'Projects', description: 'Banking AI projects by Haswin Pratama: document OCR for mortgages, face anti-spoofing and face matching for e-KYC, and language models for a virtual assistant.', main: `
 <h1>Projects</h1><p class="lead">Production AI systems I have worked on at Bank Rakyat Indonesia, one of Indonesia’s largest banks.</p>
 ${projects.map(p => row('projects', p)).join('')}` });
 
-page({ url: '/cv/', title: 'CV', description: `Curriculum vitae of ${site.name}.`, main: `
+page({ url: '/cv/', title: 'CV', description: 'Curriculum vitae of M. Haswin Anugrah Pratama, AI Engineer at Bank Rakyat Indonesia and PhD candidate at Telkom University: experience, education, teaching and skills.', main: `
 <h1>Curriculum vitae</h1><p class="lead">${esc(site.role)}, based in Jakarta, Indonesia.</p>
 ${cv.map(([h, rs]) => `<section class="block"><h2>${esc(h)}</h2>${rows(rs)}</section>`).join('')}
 <p class="more">See also <a href="/publications/">publications</a> and <a href="/projects/">project descriptions</a>.</p>` });
 
-page({ url: '/publications/', title: 'Publications', description: `Publications by ${site.name}.`, main: `
+page({ url: '/publications/', title: 'Publications', description: 'Papers by M. Haswin Anugrah Pratama on secure face recognition payment and image-based virtual try-on, with DOI links and BibTeX citations.', main: `
 <h1>Publications</h1>${publications.map(p => pub(p, true)).join('')}
 <script src="/copy.js" defer></script>` });
 
@@ -127,3 +146,10 @@ if (posts.length) {
 }
 page({ url: '/404.html', title: 'Page not found', description: 'Page not found.', main: '<h1>Page not found</h1><p>This address does not match any page here. <a href="/">Go to the home page</a>.</p>' });
 console.log(`Built ${posts.length} post(s) into ${OUT}`);
+
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(u => `<url><loc>${site.url}${u}</loc></url>`).join('\n')}
+</urlset>
+`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);

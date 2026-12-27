@@ -2,6 +2,7 @@
 export const site = {
   url: 'https://haswinpratama.github.io',
   name: 'M. Haswin Anugrah Pratama',
+  shortName: 'Haswin Pratama', // used in page titles, as people search for it
   role: 'AI Engineer at Bank Rakyat Indonesia and PhD candidate at Telkom University',
   intro: 'I build computer vision and language model systems for banking. My doctoral research is on face anti-spoofing: telling a live person from a photo, a replayed video or a deepfake, so that paying with your face can be trusted.',
   links: [
