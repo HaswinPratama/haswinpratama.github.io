@@ -92,6 +92,15 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .7
 .ink { fill: var(--ink); } .hot { fill: var(--accent); }
 .line, .hotline, .faint { fill: none; stroke: var(--soft); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .hotline { stroke: var(--accent); } .fake .hot { fill: var(--alert); } .fake .hotline { stroke: var(--alert); } .faint { stroke: var(--line); stroke-width: 1; } .thin { stroke-width: 1.2; } .heavy { stroke-width: 4; } .dash { stroke-dasharray: 5 5; }
+.scan { fill: none; stroke: var(--alert); stroke-width: 2.5; stroke-linecap: round; filter: drop-shadow(0 0 4px var(--alert)); }
+.figure .lit { stroke: var(--accent); } .figure .fake .lit { stroke: var(--alert); } .figure circle.seen { fill: var(--alert); }
+/* Step diagrams play from left to right: --p is how far the current step has got. */
+.flow li::after { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--accent); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.flow svg { transition: opacity .4s; } .flow li + li::before { transition: border-color .4s; }
+.flow.playing li:not(.on, .done) svg { opacity: .35; }
+.flow.playing li:is(.on, .done)::before { border-color: var(--accent); }
+.motion { margin-top: 1.25rem; padding: .35rem 0; font-weight: 400; color: var(--soft); background: none; }
+.motion:hover { color: var(--alert); background: none; }
 .next { margin-top: clamp(4.5rem, 10vw, 8rem); padding-top: 2rem; border-top: 1px solid var(--line); color: var(--soft); max-width: none; }
 .next a { display: block; width: fit-content; color: var(--ink); font-size: clamp(1.6rem, 3vw, 2.25rem); letter-spacing: -.025em; }
 
@@ -105,5 +114,5 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .7
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } * { transition: none !important; } }
 @media print {
   :root { color-scheme: light; --bg:#fff; --raise:#fff; --ink:#111; --soft:#444; --line:#ccc; --accent:#111; --alert:#111; }
-  header, footer, #face { display: none; } main { padding: 0; } .topics div, .item { break-inside: avoid; padding: .6rem 0; } .block { margin-top: 1.5rem; } h1 { font-size: 2rem; }
+  header, footer, #face, .motion { display: none; } main { padding: 0; } .topics div, .item { break-inside: avoid; padding: .6rem 0; } .block { margin-top: 1.5rem; } h1 { font-size: 2rem; }
 }

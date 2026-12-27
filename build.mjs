@@ -116,14 +116,15 @@ ${topics.map(t => row('research', t)).join('')}
 
 const figure = f => { const tag = f.flow ? 'ol' : 'ul'; return `<${tag} class="figure${f.flow ? ' flow' : ''} n${f.cells.length}">${f.cells.map(([pic, title, text, label]) => {
   if (!art[pic]) throw new Error(`Unknown drawing "${pic}"`);
-  return `<li>${art[pic]()}<h3>${esc(title)}</h3><p>${esc(text)}</p>${label ? `<p class="tag${/^Reject|happens? here/.test(label) ? ' bad' : ''}">${esc(label)}</p>` : ''}</li>`;
+  return `<li>${art[pic]().replace('<svg', `<svg data-art="${pic}"`)}<h3>${esc(title)}</h3><p>${esc(text)}</p>${label ? `<p class="tag${/^Reject|happens? here/.test(label) ? ' bad' : ''}">${esc(label)}</p>` : ''}</li>`;
 }).join('')}</${tag}>`; };
 for (const [base, label, list, noun] of [['research', 'Research', topics, 'topic'], ['projects', 'Projects', projects, 'project']]) list.forEach((t, i) => {
   const next = list[(i + 1) % list.length];
   page({ url: `/${base}/${t.slug}/`, title: t.title, description: t.summary, main: `
 <p class="crumb"><a href="/${base}/">${label}</a></p><h1>${esc(t.title)}</h1><p class="lead">${esc(t.lead)}</p>
 ${t.sections.map(s => `<section class="block explain"><h2>${esc(s.heading)}</h2><p>${esc(s.text)}</p>${s.link ? `<p><a href="${s.link[0]}">${esc(s.link[1])}</a></p>` : ''}${s.figure ? figure(s.figure) : ''}</section>`).join('')}
-<p class="next">Next ${noun}<a href="/${base}/${next.slug}/">${esc(next.title)}</a></p>` });
+<p class="next">Next ${noun}<a href="/${base}/${next.slug}/">${esc(next.title)}</a></p>
+<script src="/animate.js" type="module"></script>` });
 });
 
 page({ url: '/projects/', title: 'Projects', description: 'Banking AI projects by Haswin Pratama: document OCR for mortgages, face anti-spoofing and face matching for e-KYC, and language models for a virtual assistant.', main: `
