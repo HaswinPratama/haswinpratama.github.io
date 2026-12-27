@@ -201,7 +201,7 @@ export const cv = [
     ['Computer vision', '', 'Face recognition, face anti-spoofing, face matching, OCR, document AI, GANs'],
     ['Language models', '', 'LLM fine-tuning, vLLM, chatbots and virtual assistants'],
     ['MLOps', '', 'Kubernetes, CI/CD, ML pipelines, model monitoring'],
-    ['Programming', '', 'Python, Java, C++, Android (Jetpack Compose), PyTorch, TensorFlow'],
+    ['Programming', '', 'Python, Java, C++, Android (Jetpack Compose), PyTorch, TensorFlow, FastAPI'],
     ['Cloud', '', 'Google Cloud, AWS, Microsoft Azure'],
   ]],
 ];
