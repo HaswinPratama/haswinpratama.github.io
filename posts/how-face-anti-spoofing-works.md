@@ -2,6 +2,7 @@
 title: How face anti-spoofing works
 date: 2026-12-27
 summary: A face recognition system knows whose face it sees, but not whether that face is really there. Here is how the missing check works, and why it is hard.
+cover: replay
 ---
 
 Hold a photo of someone in front of a face recognition camera, and the system may do exactly what it was built to do. It finds a face, compares it with the ones it knows, and reports a match. The match is even correct. The problem is that nobody is there.

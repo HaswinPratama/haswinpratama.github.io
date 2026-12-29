@@ -2,6 +2,7 @@
 title: Why you cannot trust your eyes on deepfakes
 date: 2026-12-29
 summary: People are close to guessing when they judge whether a video is real, and detection software struggles too. Here is what gives a deepfake away, and what to do when you are not sure.
+cover: blend
 ---
 
 In early 2024, someone in the finance team of the engineering company Arup joined a video call. The chief financial officer seemed to be there, along with other colleagues. After the call, the employee sent out about 200 million Hong Kong dollars, roughly 25 million US dollars. The people on the call were [reported to be deepfakes](https://www.cfodive.com/news/scammers-siphon-25m-engineering-firm-arup-via-ai-deepfake-cfo/716501/).

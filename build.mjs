@@ -152,8 +152,15 @@ if (posts.length) {
     if (!f) throw new Error(`${p.slug}: no figure "${slug} ${i}"`);
     any = true; return figure(f); }); return html + (any ? '<script src="/animate.js" type="module"></script>' : ''); };
   const article = p => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.summary, datePublished: p.date, url: `${site.url}/blog/${p.slug}/`, image: `${site.url}/preview.png`, author: { '@type': 'Person', name: site.shortName, url: `${site.url}/` } }).replace(/</g, '\\u003c')}</script>\n`;
+  // Beside a post on wide screens, below it on small ones: the newest other posts, then two research topics, those the post mentions first.
+  const readNext = p => {
+    const others = posts.filter(o => o !== p).slice(0, 2), mentioned = t => p.body.includes(`/research/${t.slug}/`) || p.body.includes(`{{figure ${t.slug} `), about = [...topics].sort((a, b) => mentioned(b) - mentioned(a)).slice(0, 2);
+    const card = (href, title, text, pic = '') => `<li>${pic}<h3><a href="${href}">${esc(title)}</a></h3><p>${esc(text)}</p></li>`;
+    const cover = o => { if (!o.cover) return ''; if (!art[o.cover]) throw new Error(`${o.slug}: unknown cover "${o.cover}"`); return art[o.cover](); };
+    return `<aside class="readnext" aria-label="More to read">${others.length ? `<h2>Read next</h2><ul>${others.map((o, i) => card(`/blog/${o.slug}/`, o.title, o.summary ?? '', i ? '' : cover(o))).join('')}</ul>` : ''}<h2>From my research</h2><ul>${about.map(t => card(`/research/${t.slug}/`, t.title, t.summary)).join('')}</ul></aside>`;
+  };
   for (const p of posts) page({ url: `/blog/${p.slug}/`, title: p.title, description: p.summary ?? p.title, type: 'article', head: article(p),
-    main: `<article class="prose"><h1>${esc(p.title).replace(/\w+-\w+/g, '<span class="keep">$&</span>')}</h1><p class="meta"><time datetime="${p.date}">${niceDate(p.date)}</time></p>${withFigures(p)}</article>` });
+    main: `<div class="reading"><article class="prose"><h1>${esc(p.title).replace(/\w+-\w+/g, '<span class="keep">$&</span>')}</h1><p class="meta"><time datetime="${p.date}">${niceDate(p.date)}</time></p>${withFigures(p)}</article>${readNext(p)}</div>` });
 }
 page({ url: '/404.html', title: 'Page not found', description: 'Page not found.', main: '<h1>Page not found</h1><p>This address does not match any page here. <a href="/">Go to the home page</a>.</p>' });
 console.log(`Built ${posts.length} post(s) into ${OUT}`);
